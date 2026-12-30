@@ -13,13 +13,14 @@
     ]
   },
   "enabledPlugins": {
-    "pstack@cursor-plugins": true
+    "pstack@pgoell-claude-tools": true,
+    "cursor-team-kit@pgoell-claude-tools": true
   },
   "extraKnownMarketplaces": {
-    "cursor-plugins": {
+    "pgoell-claude-tools": {
       "source": {
         "source": "github",
-        "repo": "cursor/plugins"
+        "repo": "pgoell/pgoell-claude-tools"
       }
     }
   }
