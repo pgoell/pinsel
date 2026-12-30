@@ -33,6 +33,7 @@ run = [
 description = "Download Qt into .qt/ for this OS"
 shell = "bash -c"
 run = '''
+set -eu
 version=6.10.3
 case "$(uname -s)" in
   Linux) host=linux arch=linux_gcc_64 dir=gcc_64 archives="qtbase qtsvg icu" ;;
