@@ -49,9 +49,19 @@ jobs:
         run: mise run install-qt
       - name: vcpkg
         run: mise run install-vcpkg
-      - name: Put the sanitizer runtime on PATH
+      # The runner's standalone LLVM (Clang 20) trails Visual Studio 2026's MSVC
+      # STL (which requires Clang 22+); use the Clang bundled with Visual Studio.
+      - name: Put Visual Studio's Clang and its sanitizer runtime on PATH
         shell: pwsh
-        run: Join-Path (clang++ -print-resource-dir) 'lib\windows' | Add-Content $env:GITHUB_PATH
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Llvm.Clang -property installationPath | Select-Object -First 1
+          if (-not $vs) { throw "Visual Studio with VC.Llvm.Clang not found" }
+          $llvmBin = Join-Path $vs 'VC\Tools\Llvm\x64\bin'
+          $clang = Join-Path $llvmBin 'clang++.exe'
+          if (-not (Test-Path $clang)) { throw "Visual Studio Clang not found at $clang" }
+          & $clang --version
+          $llvmBin | Add-Content $env:GITHUB_PATH
+          Join-Path (& $clang -print-resource-dir) 'lib\windows' | Add-Content $env:GITHUB_PATH
       - name: CTest
         run: mise run test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -120,7 +130,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: jdx/mise-action@b44d12e7d0d8ee7461bb893e1b1993500433185b # v5.2.7
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
       - name: Conventional commits
         run: mise run check-commits
 
